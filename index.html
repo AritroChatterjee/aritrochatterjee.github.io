@@ -60,7 +60,9 @@
   .item p { margin: 0.25rem 0 0; }
 
   /* KenKen */
-  .kenken { display: grid; grid-template-columns: repeat(4, 3.4rem); width: max-content; margin: 1.2rem 0 1rem; border: 2px solid var(--ink); }
+  .puzzle { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; margin: 1.2rem 0 0.5rem; }
+  .side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; min-width: 11rem; flex: 1; }
+  .kenken { display: grid; grid-template-columns: repeat(4, 3.4rem); width: max-content; border: 2px solid var(--ink); transition: border-color 0.2s; }
   .cell { position: relative; width: 3.4rem; height: 3.4rem; border: 1px solid var(--rule); }
   .cell.t { border-top: 2px solid var(--ink); }
   .cell.l { border-left: 2px solid var(--ink); }
@@ -74,15 +76,15 @@
     caret-color: var(--leaf);
   }
   .cell input:focus, .cell.hover input { background: var(--leaf-soft); outline: none; }
-  .kenken.solved { border-color: var(--leaf); }
+  .kenken.solved { border-color: var(--leaf); box-shadow: 0 0 0 1px var(--leaf); }
+  .status.solved { color: var(--leaf); font-weight: 500; }
   .actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
   button {
     font: inherit; font-size: 0.95rem; color: var(--ink); background: transparent;
     border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.9rem; cursor: pointer;
   }
   button:hover { border-color: var(--muted); }
-  .status { color: var(--muted); font-size: 0.95rem; min-height: 1.6em; margin: 0.6rem 0 0; }
-  .status.solved { color: var(--leaf); }
+  .status { color: var(--muted); font-size: 1rem; line-height: 1.4; min-height: 2.8em; margin: 0; }
 
   .more { position: relative; border-bottom: 1px dotted var(--muted); cursor: help; }
   a.more { border-bottom: 0; cursor: pointer; }
@@ -111,6 +113,7 @@
   <h1>Aritro Chatterjee</h1>
   <p class="links">
     <a href="mailto:aritro@stanford.edu">Email</a>
+    <a href="https://scholar.google.com/citations?user=0cyemuIAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
     <a href="https://www.linkedin.com/in/aritro-c" target="_blank" rel="noopener">LinkedIn</a>
   </p>
 
@@ -140,13 +143,14 @@
 
   <section>
     <h2>A small puzzle</h2>
-    <p>I solve more KenKen than is reasonable, so here is one. Fill each row and column with the numbers 1 to 4, so that each outlined group makes its number with the operation shown. Hover over a square and type a number, or press c to clear it.</p>
-    <div class="kenken" id="kenken" role="group" aria-label="4 by 4 KenKen puzzle"></div>
-    <div class="actions">
-      <button type="button" id="check">Check</button>
-      <button type="button" id="new">New puzzle</button>
+    <p>I solve a lot of KenKen, enough to win the KenKen International Championship in New York three times, so here is one. Fill each row and column with the numbers 1 to 4, so that each outlined group makes its number with the operation shown. Hover over a square and type a number, or press c to clear it. It checks itself once every square is filled, and New puzzle gives you another.</p>
+    <div class="puzzle">
+      <div class="kenken" id="kenken" role="group" aria-label="4 by 4 KenKen puzzle"></div>
+      <div class="side">
+        <p class="status" id="status" aria-live="polite"></p>
+        <button type="button" id="new">New puzzle</button>
+      </div>
     </div>
-    <p class="status" id="status" aria-live="polite"></p>
   </section>
 
   <footer>Last updated January 2027.</footer>
@@ -296,7 +300,7 @@
       input.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}, group ${label}`);
       input.addEventListener("input", () => {
         input.value = input.value.replace(/[^1-4]/g, "").slice(-1);
-        setStatus("");
+        onChange();
       });
       cell.addEventListener("mouseenter", () => { hovered = i; cell.classList.add("hover"); });
       cell.addEventListener("mouseleave", () => { if (hovered === i) hovered = -1; cell.classList.remove("hover"); });
@@ -324,11 +328,11 @@
     if ("1234".includes(key) && key.length === 1) {
       e.preventDefault();
       inputs[target].value = key;
-      setStatus("");
+      onChange();
     } else if (key === "c" || key === "backspace" || key === "delete") {
       e.preventDefault();
       inputs[target].value = "";
-      setStatus("");
+      onChange();
     } else if (focused !== -1 && key.startsWith("arrow")) {
       e.preventDefault();
       const r = Math.floor(focused / N), c = focused % N;
@@ -339,13 +343,12 @@
     }
   });
 
-  document.getElementById("check").addEventListener("click", () => {
-    if (inputs.some(i => i.value === "")) { setStatus("Fill every square first."); return; }
+  function onChange() {
+    if (inputs.some(i => i.value === "")) { setStatus(""); return; }
     const right = inputs.every((inp, k) => Number(inp.value) === puzzle.sol[k]);
-    if (!right) { setStatus("Not quite. Check the rows, columns and groups again."); return; }
-    setStatus("Solved. Here is a new one.", true);
-    setTimeout(newPuzzle, 1400);
-  });
+    if (right) setStatus("Correct! Nicely done.", true);
+    else setStatus("Not quite. Check the rows, columns and groups.");
+  }
 
   document.getElementById("new").addEventListener("click", newPuzzle);
 
