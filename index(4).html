@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aritro Chatterjee</title>
+<meta name="description" content="Aritro Chatterjee studies mathematics and computer science at Stanford.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%233c6b4a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fdfdfb;
+    --ink: #1d2530;
+    --muted: #5d6672;
+    --rule: #e2e5e8;
+    --leaf: #3c6b4a;
+    --leaf-soft: #e8efe9;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #171b20;
+      --ink: #e4e7ea;
+      --muted: #9aa3ad;
+      --rule: #2c333b;
+      --leaf: #8fbf98;
+      --leaf-soft: #1f2a23;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Newsreader", Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    line-height: 1.6;
+  }
+  main { max-width: 38rem; margin: 0 auto; padding: 5rem 1.5rem 3rem; }
+
+  h1 { font-size: 2.6rem; font-weight: 500; line-height: 1.1; margin: 0 0 0.6rem; letter-spacing: -0.01em; }
+  .links { margin: 0 0 2.2rem; }
+  .links a { margin-right: 1.1rem; }
+
+  a { color: var(--leaf); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+
+  section { margin-top: 2.8rem; }
+  h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.9rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--rule); }
+  p { margin: 0 0 1rem; }
+
+  .item { margin-bottom: 1.4rem; }
+  .item-title { font-weight: 500; }
+  .item-meta { color: var(--muted); font-size: 0.95rem; }
+  .item p { margin: 0.25rem 0 0; }
+
+  /* KenKen */
+  .kenken { display: grid; grid-template-columns: repeat(4, 3.4rem); width: max-content; margin: 1.2rem 0 1rem; border: 2px solid var(--ink); }
+  .cell { position: relative; width: 3.4rem; height: 3.4rem; border: 1px solid var(--rule); }
+  .cell.t { border-top: 2px solid var(--ink); }
+  .cell.l { border-left: 2px solid var(--ink); }
+  .cell.r { border-right: 2px solid var(--ink); }
+  .cell.b { border-bottom: 2px solid var(--ink); }
+  .cell .target { position: absolute; top: 0.15rem; left: 0.3rem; font-size: 0.7rem; line-height: 1; color: var(--muted); pointer-events: none; }
+  .cell input {
+    width: 100%; height: 100%; border: 0; margin: 0; padding: 0.6rem 0 0;
+    background: transparent; color: var(--ink); text-align: center;
+    font: inherit; font-size: 1.35rem; font-variant-numeric: lining-nums;
+    caret-color: var(--leaf);
+  }
+  .cell input:focus, .cell.hover input { background: var(--leaf-soft); outline: none; }
+  .kenken.solved { border-color: var(--leaf); }
+  .actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 0.95rem; color: var(--ink); background: transparent;
+    border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.9rem; cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  .status { color: var(--muted); font-size: 0.95rem; min-height: 1.6em; margin: 0.6rem 0 0; }
+  .status.solved { color: var(--leaf); }
+
+  .more { position: relative; border-bottom: 1px dotted var(--muted); cursor: help; }
+  a.more { border-bottom: 0; cursor: pointer; }
+  .more:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+  .more-list {
+    position: absolute; left: 0; bottom: calc(100% + 0.4rem); z-index: 1;
+    width: max-content; max-width: 16rem; padding: 0.45rem 0.7rem;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px;
+    font-size: 0.85rem; line-height: 1.4; text-decoration: none; font-weight: 400;
+    visibility: hidden; opacity: 0; transition: opacity 0.12s;
+  }
+  .more:hover .more-list, .more:focus .more-list { visibility: visible; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .more-list { transition: none; } }
+
+  footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 560px) {
+    body { font-size: 18px; }
+    main { padding-top: 2.8rem; }
+    h1 { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aritro Chatterjee</h1>
+  <p class="links">
+    <a href="mailto:aritro@stanford.edu">Email</a>
+    <a href="https://www.linkedin.com/in/aritro-c" target="_blank" rel="noopener">LinkedIn</a>
+  </p>
+
+  <p>I’m a first-year at Stanford studying math and computer science. I grew up in Dubai, and most of what I’ve worked on sits somewhere between mathematics, machine learning and policy.</p>
+
+  <section>
+    <h2>Research</h2>
+    <div class="item">
+      <div class="item-title"><a href="https://meetings.ams.org/math/jmm2026/meetingapp.cgi/Paper/56746" target="_blank" rel="noopener">A fast surrogate for vegetation–desertification dynamics</a></div>
+      <div class="item-meta">Sole author. Presented at AGU Fall Meeting 2025 and JMM 2026.</div>
+      <p>A U-Net trained on 2,919 simulations of a reaction–diffusion–advection model, which replaces a 16-minute solver with a 0.1-second prediction of eight future time steps.</p>
+    </div>
+    <div class="item">
+      <div class="item-title"><a href="https://openreview.net/forum?id=qHf2txksNZ" target="_blank" rel="noopener">Locating nomadic pastoralist settlements from satellite imagery</a></div>
+      <div class="item-meta">With co-authors. ICML 2025 TerraBytes Workshop, poster.</div>
+      <p>CNN detectors for settlements in Ethiopia’s Omo Valley, trained from about a thousand labels, which cut manual review across a 5,400 km² region by 270×.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Other things</h2>
+    <p>I spent a lot of high school on olympiad math. I scored 144 on the AMC 12 and 11 on the AIME, and made the UAE selection camps for the International Mathematical Olympiad (5th nationally) and the International Economics Olympiad (4th).</p>
+    <p>I’ve also spent time on the policy side of technology. I’ve spoken at the United Nations, most recently at the <a class="more" href="https://www.un.org/global-dialogue-ai-governance/sites/default/files/2026-07/6_o-13_ai_dialogue_concept_note_desertifai1.pdf" target="_blank" rel="noopener" aria-describedby="dialogue-note">Global Dialogue on AI Governance<span class="more-list" id="dialogue-note" role="tooltip">Read my concept note for the Dialogue (PDF).</span></a>, and I’ve been a youth parliament member since 2024.</p>
+    <p>Along the way I was lucky to be a <a class="more" href="https://www.risefortheworld.org/winners/aritro-chatterjee/" target="_blank" rel="noopener" aria-describedby="rise-note">Rise Global Fellow<span class="more-list" id="rise-note" role="tooltip">Rise, from Schmidt Futures and the Rhodes Trust, selected 100 fellows from more than 14,000 applicants in 2024.</span></a>, a Non-Trivial Fellow and a World Science Scholar, and to meet a lot of people much smarter than me.</p>
+    <p>Away from a screen, I play squash, which I played competitively in the UAE. I’ve also played piano for years, achieving a Distinction in my ABRSM Performance Grade 8, and I play a few <span class="more" tabindex="0" aria-describedby="instruments">other instruments<span class="more-list" id="instruments" role="tooltip">Trumpet, clarinet, bass clarinet, ukulele and drums, and I sing.</span></span>, along with chess and poker.</p>
+  </section>
+
+  <section>
+    <h2>A small puzzle</h2>
+    <p>I solve more KenKen than is reasonable, so here is one. Fill each row and column with the numbers 1 to 4, so that each outlined group makes its number with the operation shown. Hover over a square and type a number, or press c to clear it.</p>
+    <div class="kenken" id="kenken" role="group" aria-label="4 by 4 KenKen puzzle"></div>
+    <div class="actions">
+      <button type="button" id="check">Check</button>
+      <button type="button" id="new">New puzzle</button>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+  </section>
+
+  <footer>Last updated January 2027.</footer>
+</main>
+
+<script>
+(() => {
+  const N = 4;
+  const board = document.getElementById("kenken");
+  const status = document.getElementById("status");
+  const OPS = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+
+  // Every 4×4 Latin square, used to check that a puzzle has exactly one solution.
+  const allSquares = (() => {
+    const perms = [];
+    const permute = (arr, k = 0) => {
+      if (k === arr.length) { perms.push(arr.slice()); return; }
+      for (let i = k; i < arr.length; i++) {
+        [arr[k], arr[i]] = [arr[i], arr[k]];
+        permute(arr, k + 1);
+        [arr[k], arr[i]] = [arr[i], arr[k]];
+      }
+    };
+    permute([1, 2, 3, 4]);
+    const out = [];
+    const build = rows => {
+      if (rows.length === N) { out.push(rows.flat()); return; }
+      for (const p of perms) {
+        if (rows.every(r => r.every((v, c) => v !== p[c]))) build([...rows, p]);
+      }
+    };
+    build([]);
+    return out;
+  })();
+
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function randomSquare() {
+    const rows = shuffle([0, 1, 2, 3]), cols = shuffle([0, 1, 2, 3]), sym = shuffle([1, 2, 3, 4]);
+    const grid = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) grid.push(sym[(rows[r] + cols[c]) % N]);
+    return grid;
+  }
+
+  function randomGroups() {
+    const owner = Array(N * N).fill(-1);
+    const groups = [];
+    for (const start of shuffle([...Array(N * N).keys()])) {
+      if (owner[start] !== -1) continue;
+      const roll = Math.random();
+      const size = roll < 0.08 ? 1 : roll < 0.62 ? 2 : 3;
+      const cells = [start];
+      owner[start] = groups.length;
+      while (cells.length < size) {
+        const options = [];
+        for (const i of cells) {
+          const r = Math.floor(i / N), c = i % N;
+          for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nr = r + dr, nc = c + dc, j = nr * N + nc;
+            if (nr >= 0 && nr < N && nc >= 0 && nc < N && owner[j] === -1) options.push(j);
+          }
+        }
+        if (!options.length) break;
+        const j = options[Math.floor(Math.random() * options.length)];
+        owner[j] = groups.length;
+        cells.push(j);
+      }
+      groups.push({ cells: cells.sort((a, b) => a - b) });
+    }
+    return { groups, owner };
+  }
+
+  function holds(g, vals) {
+    if (g.op === "=") return vals[0] === g.target;
+    if (g.op === "+") return vals.reduce((a, b) => a + b, 0) === g.target;
+    if (g.op === "*") return vals.reduce((a, b) => a * b, 1) === g.target;
+    const [a, b] = [Math.max(...vals), Math.min(...vals)];
+    return g.op === "-" ? a - b === g.target : a === b * g.target;
+  }
+
+  function assignOps(groups, sol) {
+    for (const g of groups) {
+      const vals = g.cells.map(i => sol[i]);
+      if (vals.length === 1) { g.op = "="; g.target = vals[0]; continue; }
+      const choices = vals.length === 2 ? ["+", "*", "-", "-"] : ["+", "*"];
+      const [a, b] = [Math.max(...vals), Math.min(...vals)];
+      if (vals.length === 2 && a % b === 0 && a !== b) choices.push("/", "/");
+      g.op = choices[Math.floor(Math.random() * choices.length)];
+      g.target = g.op === "+" ? vals.reduce((x, y) => x + y, 0)
+               : g.op === "*" ? vals.reduce((x, y) => x * y, 1)
+               : g.op === "-" ? a - b : a / b;
+    }
+  }
+
+  function countSolutions(groups) {
+    let count = 0;
+    for (const sq of allSquares) {
+      if (groups.every(g => holds(g, g.cells.map(i => sq[i])))) { if (++count > 1) return count; }
+    }
+    return count;
+  }
+
+  function makePuzzle() {
+    for (let attempt = 0; attempt < 2000; attempt++) {
+      const sol = randomSquare();
+      const { groups, owner } = randomGroups();
+      if (groups.filter(g => g.cells.length === 1).length > 1) continue;
+      assignOps(groups, sol);
+      if (countSolutions(groups) === 1) return { sol, groups, owner };
+    }
+    return null;
+  }
+
+  let puzzle, inputs = [], cells = [], hovered = -1;
+
+  function setStatus(text, solved = false) {
+    status.textContent = text;
+    status.classList.toggle("solved", solved);
+    board.classList.toggle("solved", solved);
+  }
+
+  function render() {
+    board.innerHTML = "";
+    inputs = []; cells = []; hovered = -1;
+    const { groups, owner } = puzzle;
+    for (let i = 0; i < N * N; i++) {
+      const r = Math.floor(i / N), c = i % N, g = owner[i];
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      if (r > 0 && owner[i - N] !== g) cell.classList.add("t");
+      if (c > 0 && owner[i - 1] !== g) cell.classList.add("l");
+      if (c < N - 1 && owner[i + 1] !== g) cell.classList.add("r");
+      if (r < N - 1 && owner[i + N] !== g) cell.classList.add("b");
+      const grp = groups[g];
+      const label = grp.op === "=" ? String(grp.target) : grp.target + OPS[grp.op];
+      if (grp.cells[0] === i) {
+        const t = document.createElement("span");
+        t.className = "target";
+        t.textContent = label;
+        cell.appendChild(t);
+      }
+      const input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.maxLength = 1;
+      input.autocomplete = "off";
+      input.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}, group ${label}`);
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/[^1-4]/g, "").slice(-1);
+        setStatus("");
+      });
+      cell.addEventListener("mouseenter", () => { hovered = i; cell.classList.add("hover"); });
+      cell.addEventListener("mouseleave", () => { if (hovered === i) hovered = -1; cell.classList.remove("hover"); });
+      cell.appendChild(input);
+      board.appendChild(cell);
+      inputs.push(input);
+      cells.push(cell);
+    }
+  }
+
+  function newPuzzle() {
+    const p = makePuzzle();
+    if (!p) return;
+    puzzle = p;
+    render();
+    setStatus("");
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const focused = inputs.indexOf(document.activeElement);
+    const target = hovered !== -1 ? hovered : focused;
+    if (target === -1) return;
+    const key = e.key.toLowerCase();
+    if ("1234".includes(key) && key.length === 1) {
+      e.preventDefault();
+      inputs[target].value = key;
+      setStatus("");
+    } else if (key === "c" || key === "backspace" || key === "delete") {
+      e.preventDefault();
+      inputs[target].value = "";
+      setStatus("");
+    } else if (focused !== -1 && key.startsWith("arrow")) {
+      e.preventDefault();
+      const r = Math.floor(focused / N), c = focused % N;
+      const moves = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] };
+      const [dr, dc] = moves[key];
+      const nr = Math.min(N - 1, Math.max(0, r + dr)), nc = Math.min(N - 1, Math.max(0, c + dc));
+      inputs[nr * N + nc].focus();
+    }
+  });
+
+  document.getElementById("check").addEventListener("click", () => {
+    if (inputs.some(i => i.value === "")) { setStatus("Fill every square first."); return; }
+    const right = inputs.every((inp, k) => Number(inp.value) === puzzle.sol[k]);
+    if (!right) { setStatus("Not quite. Check the rows, columns and groups again."); return; }
+    setStatus("Solved. Here is a new one.", true);
+    setTimeout(newPuzzle, 1400);
+  });
+
+  document.getElementById("new").addEventListener("click", newPuzzle);
+
+  newPuzzle();
+})();
+</script>
+</body>
+</html>
